@@ -1,0 +1,17 @@
+{
+  "id": "team20",
+  "title": "آتش‌نشانی",
+  "title_en": "Fire Station",
+  "members": [
+    {
+      "name": "Nika Feizi",
+      "student_id": "40231043",
+      "github": "https://github.com/Nikiua"
+    },
+    {
+      "name": "Motahare Taghipoor",
+      "student_id": "40031010",
+      "github": "https://github.com/moti-taghipour"
+    }
+  ]
+}
