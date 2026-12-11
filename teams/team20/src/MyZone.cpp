@@ -3,10 +3,13 @@
 #include <citylab/CityLab.h>
 
 #include "Ground.h"
+#include "Landscape.h"
+#include "Layout.h"
+#include "Props.h"
 #include "Station.h"
 #include "Tower.h"
 #include "Vehicles.h"
-#include "Props.h"
+
 namespace team20 {
 
 using namespace citylab;
@@ -20,6 +23,11 @@ public:
         drawScenery(ctx.plot());
         glEndList();
 
+        // Block the visitor at the station walls.
+        ctx.addCollider({STATION.x - STATION_WIDTH * 0.5f, 0.0f, STATION.z - STATION_DEPTH * 0.5f},
+                        {STATION.x + STATION_WIDTH * 0.5f, ROOF_Y,
+                         STATION.z + STATION_DEPTH * 0.5f});
+
         ctx.log("hello from " + ctx.teamId() + " on plot " + ctx.plot().id);
     }
 
@@ -32,17 +40,18 @@ public:
     void onKey(int) override {}
 
 private:
-        void drawScenery(const PlotInfo& plot) const {
-            drawGround(plot);
-            drawStation();
-            drawTower();
-            drawFireTruck();
-            drawSupportVehicle();
-            drawFirefighterTrainingArea();
-            team20::drawFireHydrant(-14.0f, 5.0f);
-            team20::drawFireHydrant(8.0f, 5.0f);
-            team20::drawFireHydrant(14.0f, -10.0f);
-        }
+    void drawScenery(const PlotInfo& plot) const {
+        drawGround(plot);
+        drawStation();
+        drawLandscape();
+        drawTower();
+        drawFireTruck();
+        drawSupportVehicle();
+        drawFirefighterTrainingArea();
+        team20::drawFireHydrant(-14.0f, 5.0f);
+        team20::drawFireHydrant(8.0f, 5.0f);
+        team20::drawFireHydrant(14.0f, -10.0f);
+    }
 
     GLuint scenery_ = 0;
 };
