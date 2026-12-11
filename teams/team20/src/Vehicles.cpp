@@ -18,6 +18,14 @@ constexpr Color GLASS = {0.20f, 0.38f, 0.48f};
 constexpr Color METAL = {0.58f, 0.61f, 0.64f};
 constexpr Color YELLOW = {0.98f, 0.78f, 0.12f};
 
+// Vertex budget: low subdivision on every sphere, fewer (larger) beads on the hose coil.
+constexpr int HOSE_BEADS = 14;
+
+// Ladder hinge point p on the truck (truck frame) and the raise angle.
+constexpr float LADDER_HINGE_Y = 2.35f;
+constexpr float LADDER_HINGE_Z = -1.25f;
+constexpr float LADDER_RAISE_DEG = 35.0f;
+
 void setColor(const Color& c) {
     glColor3f(c.r, c.g, c.b);
 }
@@ -38,14 +46,14 @@ void drawWheel(float x, float z, float radius) {
     setColor(TIRE);
     glPushMatrix();
     glScalef(0.42f, 1.0f, 1.0f);
-    shapes::sphere(radius, 12, 8);
+    shapes::sphere(radius, 8, 6);
     glPopMatrix();
 
     setColor(METAL);
     glPushMatrix();
     glTranslatef(x > 0.0f ? 0.20f : -0.20f, 0.0f, 0.0f);
     glScalef(0.18f, 0.48f, 0.48f);
-    shapes::sphere(1.0f, 10, 8);
+    shapes::sphere(1.0f, 6, 4);
     glPopMatrix();
 
     glPopMatrix();
@@ -58,7 +66,7 @@ void drawBeacon(float x, float y, float z) {
     solidBox(0.42f, 0.08f, 0.30f);
     glTranslatef(0.0f, 0.08f, 0.0f);
     glColor3f(0.95f, 0.12f, 0.06f);
-    shapes::sphere(0.19f, 10, 8);
+    shapes::sphere(0.19f, 6, 4);
     glPopMatrix();
 }
 
@@ -147,26 +155,26 @@ void drawHoseReels() {
         setColor(BLACK);
         glPushMatrix();
         glScalef(0.10f, 0.40f, 0.40f);
-        shapes::sphere(1.0f, 12, 8);
+        shapes::sphere(1.0f, 8, 6);
         glPopMatrix();
 
         // Central metal hub.
         setColor(METAL);
         glPushMatrix();
         glScalef(0.13f, 0.12f, 0.12f);
-        shapes::sphere(1.0f, 10, 8);
+        shapes::sphere(1.0f, 6, 4);
         glPopMatrix();
         glPopMatrix();
 
         // Coiled red hose around the reel.
         setColor(RED);
-        for (int i = 0; i < 28; ++i) {
-            const float a = static_cast<float>(i) * 6.2831853f / 28.0f;
+        for (int i = 0; i < HOSE_BEADS; ++i) {
+            const float a = static_cast<float>(i) * 6.2831853f / HOSE_BEADS;
             glPushMatrix();
             glTranslatef(sx * 1.51f,
                          1.22f + 0.29f * std::sin(a),
                          -2.42f + 0.29f * std::cos(a));
-            shapes::sphere(0.075f, 8, 6);
+            shapes::sphere(0.11f, 6, 4);
             glPopMatrix();
         }
 
@@ -175,7 +183,7 @@ void drawHoseReels() {
         for (int i = 0; i < 5; ++i) {
             glPushMatrix();
             glTranslatef(sx * 1.48f, 0.92f - i * 0.10f, -2.05f + i * 0.08f);
-            shapes::sphere(0.065f, 8, 6);
+            shapes::sphere(0.065f, 6, 4);
             glPopMatrix();
         }
     }
@@ -185,12 +193,15 @@ void drawHoseReels() {
 void drawRaisedLadder() {
     glPushMatrix();
 
-    // T(p): move to the ladder hinge.
-    glTranslatef(0.0f, 2.35f, -1.25f);
-    // R: rotate around the hinge.
-    glRotatef(35.0f, 1.0f, 0.0f, 0.0f);
-    // T(-p): return to the original truck frame.
-    glTranslatef(0.0f, -2.35f, 1.25f);
+    // Rotation about the hinge point p = (0, LADDER_HINGE_Y, LADDER_HINGE_Z):
+    //   M = T(p) * R * T(-p)
+    // The calls are written left to right, but a vertex is transformed right to left:
+    //   1) T(-p) moves the hinge point to the origin,
+    //   2) R turns the ladder about the x axis (raises its tip),
+    //   3) T(p) moves the hinge point back to where it was on the truck.
+    glTranslatef(0.0f, LADDER_HINGE_Y, LADDER_HINGE_Z);      // T(p)
+    glRotatef(LADDER_RAISE_DEG, 1.0f, 0.0f, 0.0f);           // R, about the hinge
+    glTranslatef(0.0f, -LADDER_HINGE_Y, -LADDER_HINGE_Z);    // T(-p)
 
     setColor(METAL);
     for (int side = -1; side <= 1; side += 2) {
@@ -349,7 +360,7 @@ void drawFireTruckAt(float x, float z, float rotY) {
     setColor(VEHICLE_DARK_RED);
     glPushMatrix();
     glTranslatef(0.0f, 2.35f, -1.25f);
-    shapes::sphere(0.35f, 12, 8);
+    shapes::sphere(0.35f, 8, 6);
     glPopMatrix();
 
     drawRaisedLadder();
@@ -362,12 +373,9 @@ void drawFireTruckAt(float x, float z, float rotY) {
 
 } 
 
+// The only truck: near the gate, beside the entry sidewalk.
 void drawFireTruck() {
-    drawFireTruckAt(-9.25f, -2.5f, 90.0f);
-}
-
-void drawSupportVehicle() {
-    drawFireTruckAt(-9.25f, 2.5f, 90.0f);
+    drawFireTruckAt(FIRE_TRUCK.x, FIRE_TRUCK.z, FIRE_TRUCK.rotY);
 }
 
 

@@ -1,7 +1,9 @@
+#include "Props.h"
+
 #include <cmath>
-#include <Windows.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+
+#include <citylab/CityLab.h>
+
 #include "Layout.h"
 
 namespace team20 {
@@ -135,7 +137,9 @@ void drawHydrantModel()
                     0.78f, 0.025f, 0.025f);
 
     // Side outlets
+    // Outlets sit at the height of the hydrant body, not on the ground
     glPushMatrix();
+    glTranslatef(0, 0.85f, 0);
     glRotatef(90, 0, 0, 1);
 
     hydrantCylinder(0, 0.18f, 0, 0.14f, 0.38f,
@@ -147,6 +151,7 @@ void drawHydrantModel()
     glPopMatrix();
 
     glPushMatrix();
+    glTranslatef(0, 0.85f, 0);
     glRotatef(-90, 0, 0, 1);
 
     hydrantCylinder(0, 0.18f, 0, 0.14f, 0.38f,
@@ -173,12 +178,21 @@ void drawHydrantModel()
 
 } 
 
-void drawFireHydrant(float x, float z)
+void drawFireHydrant(float x, float z, float rotY)
 {
     glPushMatrix();
     glTranslatef(x, 0, z);
+    glRotatef(rotY, 0, 1, 0);
     drawHydrantModel();
     glPopMatrix();
+}
+
+// Repeated function: all hydrants from the HYDRANTS table.
+void drawHydrants()
+{
+    for (int i = 0; i < HYDRANT_COUNT; ++i) {
+        drawFireHydrant(HYDRANTS[i].x, HYDRANTS[i].z, HYDRANTS[i].rotY);
+    }
 }
 
 void drawFirefighterTrainingArea()
@@ -187,7 +201,7 @@ void drawFirefighterTrainingArea()
     glTranslatef(TRAINING_YARD.x, 0.0f, TRAINING_YARD.z);
 
     // Training ground
-    hydrantBox(0, 0.05f, 0, 15.0f, 0.10f, 12.0f,
+    hydrantBox(0, 0.05f, 0, YARD_WIDTH, 0.10f, YARD_DEPTH,
                0.34f, 0.36f, 0.32f);
 
     // White border markings

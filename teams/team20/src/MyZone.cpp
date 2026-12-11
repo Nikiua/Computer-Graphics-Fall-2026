@@ -3,10 +3,13 @@
 #include <citylab/CityLab.h>
 
 #include "Ground.h"
+#include "Landscape.h"
+#include "Layout.h"
+#include "Props.h"
 #include "Station.h"
 #include "Tower.h"
 #include "Vehicles.h"
-#include "Props.h"
+
 namespace team20 {
 
 using namespace citylab;
@@ -14,6 +17,8 @@ using namespace citylab;
 class MyZone : public Zone {
 public:
     void init(Context& ctx) override {
+        checkPlotFits(ctx);
+
         // Static geometry is built once into a display list.
         scenery_ = glGenLists(1);
         glNewList(scenery_, GL_COMPILE);
@@ -32,17 +37,24 @@ public:
     void onKey(int) override {}
 
 private:
-        void drawScenery(const PlotInfo& plot) const {
-            drawGround(plot);
-            drawStation();
-            drawTower();
-            drawFireTruck();
-            drawSupportVehicle();
-            drawFirefighterTrainingArea();
-            team20::drawFireHydrant(-14.0f, 5.0f);
-            team20::drawFireHydrant(8.0f, 5.0f);
-            team20::drawFireHydrant(14.0f, -10.0f);
+    // The layout is designed for a plot of at least 2*PLOT_HALF_X by 2*PLOT_HALF_Z.
+    void checkPlotFits(Context& ctx) const {
+        const PlotInfo& plot = ctx.plot();
+        if (plot.width < 2.0f * PLOT_HALF_X || plot.depth < 2.0f * PLOT_HALF_Z) {
+            ctx.log("WARNING: plot " + plot.id + " is smaller than the layout assumes");
         }
+    }
+
+    void drawScenery(const PlotInfo& plot) const {
+        drawGround(plot);
+        drawStation();
+        drawTower();
+        drawFireTruck();
+        drawFirefighterTrainingArea();
+        drawHydrants();
+        drawTrees(plot);
+        drawStreetLamps();
+    }
 
     GLuint scenery_ = 0;
 };
