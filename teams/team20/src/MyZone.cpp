@@ -25,6 +25,11 @@ public:
         drawScenery(ctx.plot());
         glEndList();
 
+        // Block the visitor at the station walls.
+        ctx.addCollider({STATION.x - STATION_WIDTH * 0.5f, 0.0f, STATION.z - STATION_DEPTH * 0.5f},
+                        {STATION.x + STATION_WIDTH * 0.5f, ROOF_Y,
+                         STATION.z + STATION_DEPTH * 0.5f});
+
         ctx.log("hello from " + ctx.teamId() + " on plot " + ctx.plot().id);
     }
 
@@ -37,6 +42,7 @@ public:
     void onKey(int) override {}
 
 private:
+<<<<<<< HEAD
     // The layout is designed for a plot of at least 2*PLOT_HALF_X by 2*PLOT_HALF_Z.
     void checkPlotFits(Context& ctx) const {
         const PlotInfo& plot = ctx.plot();
@@ -54,6 +60,19 @@ private:
         drawHydrants();
         drawTrees(plot);
         drawStreetLamps();
+=======
+    void drawScenery(const PlotInfo& plot) const {
+        drawGround(plot);
+        drawStation();
+        drawLandscape();
+        drawTower();
+        drawFireTruck();
+        drawSupportVehicle();
+        drawFirefighterTrainingArea();
+        team20::drawFireHydrant(-14.0f, 5.0f);
+        team20::drawFireHydrant(8.0f, 5.0f);
+        team20::drawFireHydrant(14.0f, -10.0f);
+>>>>>>> 8e4d909d45a0f49473f8daf58547f836afabc6ad
     }
 
     GLuint scenery_ = 0;

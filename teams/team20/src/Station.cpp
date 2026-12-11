@@ -10,6 +10,7 @@ namespace {
 
 // Lantern dimensions (lantern frame, origin on the wall)
 constexpr float LANTERN_ARM = 0.3f;
+constexpr float LANTERN_ARM_THICK = 0.08f;
 constexpr float LANTERN_PLATE = 0.34f;
 constexpr float LANTERN_PLATE_H = 0.06f;
 constexpr float LANTERN_GLASS_W = 0.28f;
@@ -17,7 +18,27 @@ constexpr float LANTERN_GLASS_H = 0.5f;
 constexpr float LANTERN_POST = 0.04f;
 constexpr float LANTERN_CAP_RADIUS = 0.25f;
 constexpr float LANTERN_CAP_H = 0.28f;
+constexpr float LANTERN_CAP_TURN = 45.0f;  // square the 4-slice cone to the wall
+constexpr int LANTERN_CAP_SLICES = 4;
 constexpr float LANTERN_KNOB = 0.05f;
+constexpr int LANTERN_KNOB_SLICES = 6;
+constexpr int LANTERN_KNOB_STACKS = 4;
+
+// Bay door depths (bay frame, z out of the wall)
+constexpr float BAY_FRAME_DEPTH = 0.3f;
+constexpr float BAY_LEAF_LIFT = 0.16f;
+constexpr float BAY_LEAF_DEPTH = 0.1f;
+constexpr float BAY_SLAT_LIFT = 0.23f;
+constexpr float BAY_SLAT_DEPTH = 0.05f;
+
+// Office door depths (floor frame)
+constexpr float OFFICE_FRAME_LIFT = 0.02f;
+constexpr float OFFICE_FRAME_DEPTH = 0.1f;
+constexpr float OFFICE_OPENING_LIFT = 0.09f;
+constexpr float OFFICE_OPENING_DEPTH = 0.04f;
+constexpr float OFFICE_LEAF_DEPTH = 0.08f;
+
+constexpr int EMBLEM_SLICES = 20;
 
 void setColor(const Color& c) { glColor3f(c.r, c.g, c.b); }
 
@@ -51,9 +72,7 @@ void drawFlameLayer(const FlameLayer& layer, float z) {
     glPopMatrix();
 }
 
-
-
-// Level 3: round white emblem with a three-layer flame and sparkles.
+// Level 3: round white emblem with a three-layer flame.
 void drawEmblem() {
     glPushMatrix();
     glTranslatef(0.0f, EMBLEM_Y, PEDIMENT_DEPTH * 0.5f + EMBLEM_LIFT);
@@ -61,7 +80,7 @@ void drawEmblem() {
     setColor(TRIM_WHITE);
     glPushMatrix();
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // disk faces +y, turn it towards +z
-    shapes::disk(EMBLEM_RADIUS, 20);
+    shapes::disk(EMBLEM_RADIUS, EMBLEM_SLICES);
     glPopMatrix();
 
     for (int i = 0; i < FLAME_LAYER_COUNT; ++i) {
@@ -117,7 +136,7 @@ void drawLantern() {
     setColor(LANTERN_BLACK);
     glPushMatrix();
     glTranslatef(0.0f, 0.0f, -LANTERN_ARM * 0.5f);
-    solidBox(0.08f, 0.08f, LANTERN_ARM);
+    solidBox(LANTERN_ARM_THICK, LANTERN_ARM_THICK, LANTERN_ARM);
     glPopMatrix();
 
     // Base plate
@@ -141,11 +160,11 @@ void drawLantern() {
     // Pyramid cap (four slices turned square to the wall) and knob
     glTranslatef(0.0f, LANTERN_GLASS_H, 0.0f);
     glPushMatrix();
-    glRotatef(45.0f, 0.0f, 1.0f, 0.0f);
-    shapes::cone(LANTERN_CAP_RADIUS, LANTERN_CAP_H, 4);
+    glRotatef(LANTERN_CAP_TURN, 0.0f, 1.0f, 0.0f);
+    shapes::cone(LANTERN_CAP_RADIUS, LANTERN_CAP_H, LANTERN_CAP_SLICES);
     glPopMatrix();
     glTranslatef(0.0f, LANTERN_CAP_H, 0.0f);
-    shapes::sphere(LANTERN_KNOB, 6, 4);
+    shapes::sphere(LANTERN_KNOB, LANTERN_KNOB_SLICES, LANTERN_KNOB_STACKS);
     glPopMatrix();
 
     glPopMatrix();
@@ -154,19 +173,19 @@ void drawLantern() {
 // Level 3: roller door of one bay (bay frame, origin on the front wall).
 void drawBayDoor() {
     setColor(DARK_RED);
-    solidBox(BAY_WIDTH + 2.0f * BAY_FRAME, BAY_HEIGHT + BAY_FRAME, 0.3f);
+    solidBox(BAY_WIDTH + 2.0f * BAY_FRAME, BAY_HEIGHT + BAY_FRAME, BAY_FRAME_DEPTH);
 
     setColor(DOOR_GREY);
     glPushMatrix();
-    glTranslatef(0.0f, 0.0f, 0.16f);
-    solidBox(BAY_WIDTH, BAY_HEIGHT, 0.1f);
+    glTranslatef(0.0f, 0.0f, BAY_LEAF_LIFT);
+    solidBox(BAY_WIDTH, BAY_HEIGHT, BAY_LEAF_DEPTH);
     glPopMatrix();
 
     setColor(SLAT_GREY);
     for (int i = 1; i <= SLAT_COUNT; ++i) {
         glPushMatrix();
-        glTranslatef(0.0f, BAY_HEIGHT * static_cast<float>(i) / (SLAT_COUNT + 1), 0.23f);
-        solidBox(BAY_WIDTH, SLAT_THICKNESS, 0.05f);
+        glTranslatef(0.0f, BAY_HEIGHT * static_cast<float>(i) / (SLAT_COUNT + 1), BAY_SLAT_LIFT);
+        solidBox(BAY_WIDTH, SLAT_THICKNESS, BAY_SLAT_DEPTH);
         glPopMatrix();
     }
 }
@@ -180,13 +199,14 @@ void drawOfficeDoor() {
     // Frame and dark opening behind the leaf
     setColor(DARK_RED);
     glPushMatrix();
-    glTranslatef(OFFICE_DOOR_X, 0.0f, wallZ + 0.02f);
-    solidBox(OFFICE_DOOR_W + OFFICE_FRAME_PAD, OFFICE_DOOR_H + OFFICE_FRAME_PAD, 0.1f);
+    glTranslatef(OFFICE_DOOR_X, 0.0f, wallZ + OFFICE_FRAME_LIFT);
+    solidBox(OFFICE_DOOR_W + OFFICE_FRAME_PAD, OFFICE_DOOR_H + OFFICE_FRAME_PAD,
+             OFFICE_FRAME_DEPTH);
     glPopMatrix();
     setColor(GLASS_DARK);
     glPushMatrix();
-    glTranslatef(OFFICE_DOOR_X, 0.0f, wallZ + 0.09f);
-    solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, 0.04f);
+    glTranslatef(OFFICE_DOOR_X, 0.0f, wallZ + OFFICE_OPENING_LIFT);
+    solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, OFFICE_OPENING_DEPTH);
     glPopMatrix();
 
     glPushMatrix();
@@ -196,7 +216,7 @@ void drawOfficeDoor() {
     setColor(GLASS_BLUE);
     glPushMatrix();
     glTranslatef(OFFICE_DOOR_X, 0.0f, leafZ);
-    solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, 0.08f);
+    solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, OFFICE_LEAF_DEPTH);
     glPopMatrix();
     glPopMatrix();
 }
