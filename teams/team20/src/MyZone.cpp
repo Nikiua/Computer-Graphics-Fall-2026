@@ -42,12 +42,15 @@ public:
     void onKey(int) override {}
 
 private:
-<<<<<<< HEAD
-    // The layout is designed for a plot of at least 2*PLOT_HALF_X by 2*PLOT_HALF_Z.
+    // The layout is designed for a plot of at least
+    // 2*PLOT_HALF_X by 2*PLOT_HALF_Z.
     void checkPlotFits(Context& ctx) const {
         const PlotInfo& plot = ctx.plot();
-        if (plot.width < 2.0f * PLOT_HALF_X || plot.depth < 2.0f * PLOT_HALF_Z) {
-            ctx.log("WARNING: plot " + plot.id + " is smaller than the layout assumes");
+
+        if (plot.width < 2.0f * PLOT_HALF_X ||
+            plot.depth < 2.0f * PLOT_HALF_Z) {
+            ctx.log("WARNING: plot " + plot.id +
+                    " is smaller than the layout assumes");
         }
     }
 
@@ -60,19 +63,7 @@ private:
         drawHydrants();
         drawTrees(plot);
         drawStreetLamps();
-=======
-    void drawScenery(const PlotInfo& plot) const {
-        drawGround(plot);
-        drawStation();
         drawLandscape();
-        drawTower();
-        drawFireTruck();
-        drawSupportVehicle();
-        drawFirefighterTrainingArea();
-        team20::drawFireHydrant(-14.0f, 5.0f);
-        team20::drawFireHydrant(8.0f, 5.0f);
-        team20::drawFireHydrant(14.0f, -10.0f);
->>>>>>> 8e4d909d45a0f49473f8daf58547f836afabc6ad
     }
 
     GLuint scenery_ = 0;
