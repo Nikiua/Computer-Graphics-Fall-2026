@@ -27,6 +27,10 @@ constexpr float CAR_CABIN_SHIFT = -0.2f;
 constexpr float CAR_WHEEL_R = 0.32f;
 constexpr float CAR_WHEEL_W = 0.25f;
 constexpr float CAR_WHEEL_X = 1.3f;
+constexpr float CAR_CABIN_WIDTH_RATIO = 0.9f;
+constexpr int WHEEL_SLICES = 10;
+constexpr int BUSH_SLICES = 8;
+constexpr int BUSH_STACKS = 6;
 constexpr Color CAR_GLASS = {0.20f, 0.30f, 0.38f};
 constexpr Color CAR_TYRE = {0.08f, 0.08f, 0.09f};
 

@@ -32,7 +32,7 @@ void drawWheel() {
     glPushMatrix();
     glTranslatef(0.0f, 0.0f, -CAR_WHEEL_W * 0.5f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // cylinder axis from y to z
-    shapes::cylinder(CAR_WHEEL_R, CAR_WHEEL_W, 10);
+    shapes::cylinder(CAR_WHEEL_R, CAR_WHEEL_W, WHEEL_SLICES);
     glPopMatrix();
 }
 
@@ -44,7 +44,7 @@ void drawCar(const Color& body) {
     solidBox(CAR_LENGTH, CAR_BODY_H, CAR_WIDTH);
     setColor(CAR_GLASS);
     glTranslatef(CAR_CABIN_SHIFT, CAR_BODY_H, 0.0f);
-    solidBox(CAR_CABIN_LENGTH, CAR_CABIN_H, CAR_WIDTH * 0.9f);
+    solidBox(CAR_CABIN_LENGTH, CAR_CABIN_H, CAR_WIDTH * CAR_CABIN_WIDTH_RATIO);
     glPopMatrix();
 
     setColor(CAR_TYRE);
@@ -59,7 +59,6 @@ void drawCar(const Color& body) {
     }
 }
 
-// Planter in its own frame: stone border, soil and a row of bushes.
 // Planter in its own frame: low stone border, soil and a row of bushes.
 void drawPlanter(const PlanterSpec& p) {
     setColor(PLANTER_STONE);
@@ -80,7 +79,7 @@ void drawPlanter(const PlanterSpec& p) {
         glTranslatef(x, PLANTER_H + BUSH_R * 0.5f, 0.0f);
         setColor((i % 2 == 0) ? BUSH_GREEN : BUSH_LIGHT);
         glScalef(1.0f, BUSH_SQUASH, 1.0f);
-        shapes::sphere(BUSH_R, 8, 6);
+        shapes::sphere(BUSH_R, BUSH_SLICES, BUSH_STACKS);
         glPopMatrix();
     }
 }
