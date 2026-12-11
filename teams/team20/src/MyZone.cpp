@@ -9,6 +9,9 @@
 #include "Station.h"
 #include "Tower.h"
 #include "Vehicles.h"
+#include "CommandBuilding.h"
+#include "SiteData.h"
+#include "WaterTank.h"
 
 namespace team20 {
 
@@ -44,6 +47,8 @@ private:
         drawGround(plot);
         drawStation();
         drawLandscape();
+        drawCommandBuilding();
+        drawWaterTank();
         drawTower();
         drawFireTruck();
         drawSupportVehicle();
