@@ -22,9 +22,11 @@ struct Vec2 {
 
 // Main structures
 constexpr Placement STATION = {0.0f, -20.0f, 0.0f};
-constexpr Placement TOWER = {22.0f, -20.0f, 0.0f};
-constexpr Placement TRAINING_YARD = {-25.0f, -20.0f, 0.0f};
-constexpr Placement FIRE_TRUCK = {17.0f, 30.0f, 0.0f};
+// East side: tower and training yard face each other across the branch sidewalk.
+constexpr Placement TOWER = {26.0f, -20.0f, 0.0f};
+constexpr Placement TRAINING_YARD = {26.0f, -3.0f, 0.0f};
+// West side: office building, in the same row as the station.
+constexpr Placement OFFICE = {-26.0f, -20.0f, 0.0f};
 
 // Ground layer heights (avoid z-fighting)
 constexpr float GRASS_Y = 0.01f;
@@ -58,6 +60,14 @@ constexpr float CENTER_LINE_X = (APRON_X0 + APRON_X1) * 0.5f;
 constexpr float STALL_LENGTH = 7.5f;
 constexpr float STALL_PITCH = 5.0f;
 constexpr int STALL_COUNT = 7;
+
+// The one fire truck: parked in the stall nearest the gate (the last stall between two yellow
+// lines), centred on it, with its length along x (rotY 90 turns the nose towards +x).
+constexpr Placement FIRE_TRUCK = {
+    APRON_X0 + STALL_LENGTH * 0.5f,
+    APRON_BACK_Z + MARKING_MARGIN + 0.5f * STALL_PITCH,
+    90.0f
+};
 
 // Station palette
 constexpr Color WALL_RED = {0.78f, 0.24f, 0.19f};
@@ -172,4 +182,70 @@ constexpr FlameLayer FLAME_LAYERS[FLAME_LAYER_COUNT] = {
     {{0.98f, 0.58f, 0.12f}, 0.75f},  // middle: orange
     {{1.00f, 0.88f, 0.30f}, 0.50f},  // core: yellow
 };
+
+// ---- Footprints of the partner's structures (used by Ground, Tower, Props) ----
+constexpr float TOWER_BASE = 9.0f;   // square platform
+constexpr float YARD_WIDTH = 15.0f;
+constexpr float YARD_DEPTH = 12.0f;
+constexpr float TOWER_FRONT_Z = TOWER.z + TOWER_BASE * 0.5f;       // sidewalk stub ends here
+constexpr float YARD_BACK_Z = TRAINING_YARD.z - YARD_DEPTH * 0.5f;  // faces the branch sidewalk
+
+// Office building (origin at the centre of its footprint, front towards +z)
+constexpr float OFFICE_W = 14.0f;
+constexpr float OFFICE_D = 9.0f;
+constexpr float OFFICE_FRONT_Z = OFFICE.z + OFFICE_D * 0.5f;
+
+// ---- Plot limits the layout is designed for (half extents, metres) ----
+constexpr float PLOT_HALF_X = 40.0f;
+constexpr float PLOT_HALF_Z = 50.0f;
+
+// Compile-time check: a rectangle of half sizes (hw, hd) around (cx, cz) lies inside the plot.
+constexpr bool fitsInPlot(float cx, float cz, float hw, float hd) {
+    return cx - hw >= -PLOT_HALF_X && cx + hw <= PLOT_HALF_X &&
+           cz - hd >= -PLOT_HALF_Z && cz + hd <= PLOT_HALF_Z;
+}
+static_assert(fitsInPlot(STATION.x, STATION.z, STATION_WIDTH * 0.5f, STATION_DEPTH * 0.5f),
+              "station outside plot");
+static_assert(fitsInPlot(TOWER.x, TOWER.z, TOWER_BASE * 0.5f, TOWER_BASE * 0.5f),
+              "tower outside plot");
+static_assert(fitsInPlot(TRAINING_YARD.x, TRAINING_YARD.z, YARD_WIDTH * 0.5f, YARD_DEPTH * 0.5f),
+              "training yard outside plot");
+// Truck lies along x (rotY 90): half length 8 in x, half width 1.7 in z.
+static_assert(fitsInPlot(OFFICE.x, OFFICE.z, OFFICE_W * 0.5f, OFFICE_D * 0.5f),
+              "office outside plot");
+static_assert(fitsInPlot(FIRE_TRUCK.x, FIRE_TRUCK.z, 8.0f, 1.7f), "fire truck outside plot");
+
+// ---- Fire hydrants: position and heading, each turned differently ----
+constexpr int HYDRANT_COUNT = 5;
+constexpr Placement HYDRANTS[HYDRANT_COUNT] = {
+    {-15.0f, 5.0f, 0.0f},
+    {-15.0f, 24.0f, 90.0f},
+    {9.2f, 8.0f, 45.0f},
+    {9.2f, 18.0f, 200.0f},
+    {15.0f, -6.0f, 120.0f}};
+
+// ---- Tree ring: back, left and right rows; the gate side stays open ----
+constexpr int TREES_PER_SIDE = 4;
+constexpr int TREE_COUNT = 3 * TREES_PER_SIDE;  // 12
+constexpr float TREE_INSET = 2.5f;              // distance from the plot edge
+constexpr float TREE_SCALE_MIN = 0.85f;
+constexpr float TREE_SCALE_STEP = 0.075f;       // 5 sizes: 0.85 ... 1.15
+constexpr float TREE_TRUNK_W = 0.35f;
+constexpr float TREE_TRUNK_H = 2.4f;
+constexpr float TREE_CROWN_R = 1.7f;
+constexpr float TREE_CROWN_UP = 2.6f;
+constexpr float TREE_CROWN_DOWN = 1.4f;
+constexpr Color TREE_TRUNK = {0.35f, 0.24f, 0.14f};
+constexpr Color TREE_LEAF = {0.20f, 0.45f, 0.20f};
+
+// ---- Street lamps beside the entry sidewalk, constant spacing ----
+constexpr int LAMP_COUNT = 6;
+constexpr float LAMP_FIRST_Z = -4.0f;
+constexpr float LAMP_SPACING = 7.0f;
+constexpr float LAMP_X = ENTRY_PATH_X + PATH_HALF + 0.8f;  // just east of the sidewalk
+constexpr float LAMP_HEIGHT = 5.0f;
+constexpr float LAMP_ARM = 1.2f;  // reaches over the sidewalk (towards -x)
+constexpr Color LAMP_GREY = {0.30f, 0.31f, 0.33f};
+constexpr Color LAMP_LIGHT = {1.00f, 0.92f, 0.60f};
+
 } // namespace team20

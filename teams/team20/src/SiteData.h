@@ -61,7 +61,10 @@ constexpr Color HELI_WHITE = {0.95f, 0.95f, 0.95f};
 constexpr Color CMD_PATH_COLOR = {0.60f, 0.52f, 0.40f};
 
 // ---- Water tank: a surface of revolution about the y axis ----
-constexpr Placement TANK = {34.0f, 34.0f, 0.0f};
+constexpr float TANK_BASE_R = 2.35f;  // outer radius of the tank foot
+constexpr float TANK_GAP = 0.05f;     // small gap so the two do not overlap
+constexpr Placement TANK = {STATION.x - STATION_WIDTH * 0.5f - TANK_BASE_R - TANK_GAP,
+                            STATION.z, 0.0f};
 constexpr int TANK_SLICES = 20;
 constexpr float TANK_TWO_PI = 6.2831853f;
 constexpr int TANK_PROFILE_POINTS = 10;

@@ -38,17 +38,18 @@ void drawGround(const PlotInfo& plot) {
     glColor3f(0.60f, 0.52f, 0.40f);    // Gate to the branch
     rectCorners(ENTRY_PATH_X - PATH_HALF, BRANCH_Z - PATH_HALF,
                 ENTRY_PATH_X + PATH_HALF, gateZ, PATH_Y);
-    // Branch from the yard to the tower
-    rectCorners(TRAINING_YARD.x - PATH_HALF, BRANCH_Z - PATH_HALF,
+    // Branch from the office (west) to the tower and yard (east)
+        // Branch from the gate path east to the tower
+    rectCorners(ENTRY_PATH_X - PATH_HALF, BRANCH_Z - PATH_HALF,
                 TOWER.x + PATH_HALF, BRANCH_Z + PATH_HALF, PATH_Y);
     // Branch to the office door
     rectCorners(OFFICE_DOOR_X - PATH_HALF, APRON_BACK_Z,
                 OFFICE_DOOR_X + PATH_HALF, BRANCH_Z, PATH_Y);
-    // Stubs toward the yard and the tower
-    rectCorners(TRAINING_YARD.x - PATH_HALF, BRANCH_Z - STUB_LENGTH,
-                TRAINING_YARD.x + PATH_HALF, BRANCH_Z, PATH_Y);
-    rectCorners(TOWER.x - PATH_HALF, BRANCH_Z - STUB_LENGTH,
+                
+    rectCorners(TOWER.x - PATH_HALF, TOWER_FRONT_Z,
                 TOWER.x + PATH_HALF, BRANCH_Z, PATH_Y);
+    rectCorners(TRAINING_YARD.x - PATH_HALF, BRANCH_Z,
+                TRAINING_YARD.x + PATH_HALF, YARD_BACK_Z, PATH_Y);
 
     // Dashed centre line
     glColor3f(0.95f, 0.95f, 0.95f);
