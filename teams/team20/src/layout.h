@@ -55,7 +55,7 @@ constexpr float DASH_LENGTH = 2.0f;
 constexpr float DASH_PERIOD = 4.0f;
 constexpr float MARKING_MARGIN = 8.0f;
 constexpr float CENTER_LINE_X = (APRON_X0 + APRON_X1) * 0.5f;
-constexpr float STALL_LENGTH = 6.0f;
+constexpr float STALL_LENGTH = 7.5f;
 constexpr float STALL_PITCH = 5.0f;
 constexpr int STALL_COUNT = 7;
 
