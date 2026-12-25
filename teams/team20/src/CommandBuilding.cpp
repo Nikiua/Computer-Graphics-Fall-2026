@@ -1,5 +1,5 @@
 #include "CommandBuilding.h"
-
+#include "MotionData.h"
 #include "SiteData.h"
 
 namespace team20 {
@@ -161,6 +161,27 @@ void drawCommandPath() {
 
 }  // namespace
 
+// Entrance door leaf in the plot frame, hinged at its left edge.
+void drawCommandDoorLeaf(float angleDeg) {
+    const float hingeX = -CMD_DOOR_W * 0.5f;  // p, in the building frame
+    const float leafZ = CMD_DEPTH * 0.5f + COMMAND_LEAF_OFFSET;
+
+    glEnable(GL_NORMALIZE);
+    glPushMatrix();
+    glTranslatef(COMMAND.x, 0.0f, COMMAND.z);
+    glRotatef(COMMAND.rotY, 0.0f, 1.0f, 0.0f);
+
+    glTranslatef(hingeX, 0.0f, leafZ);       // T(p)
+    glRotatef(angleDeg, 0.0f, 1.0f, 0.0f);   // R
+    glTranslatef(-hingeX, 0.0f, -leafZ);     // T(-p)
+
+    setColor(CMD_DOOR_NAVY);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, leafZ);
+    solidBox(CMD_DOOR_W, CMD_DOOR_H, COMMAND_LEAF_DEPTH);
+    glPopMatrix();
+    glPopMatrix();
+}
 // Level 1: the building; its place in the plot comes from COMMAND.
 void drawCommandBuilding() {
     drawCommandPath();

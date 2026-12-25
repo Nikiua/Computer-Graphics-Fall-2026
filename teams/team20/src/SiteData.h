@@ -54,6 +54,7 @@ constexpr Color CMD_BAND = {0.60f, 0.61f, 0.64f};
 constexpr Color CMD_FRAME = {0.90f, 0.90f, 0.88f};
 constexpr Color CMD_GLASS = {0.30f, 0.50f, 0.70f};
 constexpr Color CMD_DOOR_DARK = {0.12f, 0.14f, 0.18f};
+constexpr Color CMD_DOOR_NAVY = {0.08f, 0.12f, 0.35f};
 constexpr Color CMD_RED = {0.78f, 0.24f, 0.19f};
 constexpr Color HELI_YELLOW = {0.95f, 0.80f, 0.20f};
 constexpr Color HELI_GREY = {0.35f, 0.36f, 0.38f};

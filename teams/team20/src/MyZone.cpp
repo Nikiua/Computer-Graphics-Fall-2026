@@ -2,6 +2,10 @@
 
 #include <citylab/CityLab.h>
 
+#include <vector>
+
+#include "Animated.h"
+#include "StationMotion.h"
 #include "Ground.h"
 #include "Landscape.h"
 #include "Layout.h"
@@ -34,15 +38,28 @@ public:
                          STATION.z + STATION_DEPTH * 0.5f});
 
         ctx.log("hello from " + ctx.teamId() + " on plot " + ctx.plot().id);
+
+        motions_.push_back(&officeDoor_);
+        motions_.push_back(&bayDoors_);
+        motions_.push_back(&commandDoor_);
     }
 
-    void update(const Frame&) override {}  // phase 1 is static
+    void update(const Frame& frame) override {
+        for (Animated* motion : motions_) motion->update(frame);
+    }
 
-    void draw(const Context&) const override { glCallList(scenery_); }
+    void draw(const Context&) const override {
+        glCallList(scenery_);
+        for (const Animated* motion : motions_) motion->draw();
+    }
 
-    void reset() override {}
+    void reset() override {
+        for (Animated* motion : motions_) motion->reset();
+    }
 
-    void onKey(int) override {}
+    void onKey(int key) override {
+        for (Animated* motion : motions_) motion->onKey(key);
+    }
 
 private:
     // The layout is designed for a plot of at least
@@ -69,10 +86,13 @@ private:
         drawHydrants();
         drawTrees(plot);
         drawStreetLamps();
-        drawLandscape();
     }
 
     GLuint scenery_ = 0;
+    OfficeDoorMotion officeDoor_;
+    BayDoorMotion bayDoors_;
+    CommandDoorMotion commandDoor_;
+    std::vector<Animated*> motions_;
 };
 
 }  // namespace team20

@@ -1,6 +1,7 @@
 #include "Station.h"
 
 #include "Layout.h"
+#include "MotionData.h"
 
 namespace team20 {
 
@@ -30,6 +31,8 @@ constexpr float BAY_LEAF_LIFT = 0.16f;
 constexpr float BAY_LEAF_DEPTH = 0.1f;
 constexpr float BAY_SLAT_LIFT = 0.23f;
 constexpr float BAY_SLAT_DEPTH = 0.05f;
+constexpr float BAY_OPENING_LIFT = 0.155f;
+constexpr float BAY_OPENING_DEPTH = 0.02f;
 
 // Office door depths (floor frame)
 constexpr float OFFICE_FRAME_LIFT = 0.02f;
@@ -170,11 +173,20 @@ void drawLantern() {
     glPopMatrix();
 }
 
-// Level 3: roller door of one bay (bay frame, origin on the front wall).
-void drawBayDoor() {
+// Level 3: fixed part of a bay door: frame and the dark opening behind the leaf.
+void drawBayDoorFrame() {
     setColor(DARK_RED);
     solidBox(BAY_WIDTH + 2.0f * BAY_FRAME, BAY_HEIGHT + BAY_FRAME, BAY_FRAME_DEPTH);
 
+    setColor(GLASS_DARK);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, BAY_OPENING_LIFT);
+    solidBox(BAY_WIDTH, BAY_HEIGHT, BAY_OPENING_DEPTH);
+    glPopMatrix();
+}
+
+// Moving part of a bay door: the leaf and its slats, in the bay frame.
+void drawBayLeaf() {
     setColor(DOOR_GREY);
     glPushMatrix();
     glTranslatef(0.0f, 0.0f, BAY_LEAF_LIFT);
@@ -190,34 +202,21 @@ void drawBayDoor() {
     }
 }
 
-// Level 3: glass office door, opened around its side hinge (floor frame).
-void drawOfficeDoor() {
+// Level 3: fixed part of the office door: frame and dark opening (floor frame).
+void drawOfficeDoorFrame() {
     const float wallZ = STATION_DEPTH * 0.5f;
-    const float leafZ = wallZ + OFFICE_LEAF_OFFSET;
-    const float hingeX = OFFICE_DOOR_X - OFFICE_DOOR_W * 0.5f;  // p, in floor frame
 
-    // Frame and dark opening behind the leaf
     setColor(DARK_RED);
     glPushMatrix();
     glTranslatef(OFFICE_DOOR_X, 0.0f, wallZ + OFFICE_FRAME_LIFT);
     solidBox(OFFICE_DOOR_W + OFFICE_FRAME_PAD, OFFICE_DOOR_H + OFFICE_FRAME_PAD,
              OFFICE_FRAME_DEPTH);
     glPopMatrix();
+
     setColor(GLASS_DARK);
     glPushMatrix();
     glTranslatef(OFFICE_DOOR_X, 0.0f, wallZ + OFFICE_OPENING_LIFT);
     solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, OFFICE_OPENING_DEPTH);
-    glPopMatrix();
-
-    glPushMatrix();
-    glTranslatef(hingeX, 0.0f, leafZ);               // T(p)
-    glRotatef(OFFICE_DOOR_ANGLE, 0.0f, 1.0f, 0.0f);  // R
-    glTranslatef(-hingeX, 0.0f, -leafZ);             // T(-p)
-    setColor(GLASS_BLUE);
-    glPushMatrix();
-    glTranslatef(OFFICE_DOOR_X, 0.0f, leafZ);
-    solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, OFFICE_LEAF_DEPTH);
-    glPopMatrix();
     glPopMatrix();
 }
 
@@ -239,7 +238,7 @@ void drawFloor(const FloorSpec& floor, bool isUpper) {
             glPopMatrix();
         }
     } else {
-        drawOfficeDoor();
+        drawOfficeDoorFrame();
     }
 
     glPopMatrix();
@@ -249,7 +248,7 @@ void drawFloor(const FloorSpec& floor, bool isUpper) {
 void drawBay(int index) {
     glPushMatrix();
     glTranslatef(BAY_X[index], 0.0f, STATION_DEPTH * 0.5f);
-    drawBayDoor();
+    drawBayDoorFrame();
     glPopMatrix();
 }
 
@@ -330,5 +329,42 @@ void drawStation() {
 
     glPopMatrix();
 }
+// Office door leaf in the plot frame: swung about its side hinge.
+void drawOfficeDoorLeaf(float angleDeg) {
+    const float leafZ = STATION_DEPTH * 0.5f + OFFICE_LEAF_OFFSET;
+    const float hingeX = OFFICE_DOOR_X - OFFICE_DOOR_W * 0.5f;  // p, in the station frame
 
+    glEnable(GL_NORMALIZE);
+    glPushMatrix();
+    glTranslatef(STATION.x, 0.0f, STATION.z);
+    glRotatef(STATION.rotY, 0.0f, 1.0f, 0.0f);
+
+    glTranslatef(hingeX, 0.0f, leafZ);   // T(p)
+    glRotatef(angleDeg, 0.0f, 1.0f, 0.0f);  // R
+    glTranslatef(-hingeX, 0.0f, -leafZ); // T(-p)
+
+    setColor(GLASS_BLUE);
+    glPushMatrix();
+    glTranslatef(OFFICE_DOOR_X, 0.0f, leafZ);
+    solidBox(OFFICE_DOOR_W, OFFICE_DOOR_H, OFFICE_LEAF_DEPTH);
+    glPopMatrix();
+    glPopMatrix();
+}
+
+// Bay door leaf: rolls up by squashing towards the top edge of the opening.
+void drawBayDoorLeaf(int index, float openFraction) {
+    const float height = 1.0f - openFraction * (1.0f - BAY_ROLLED_SCALE);
+
+    glEnable(GL_NORMALIZE);
+    glPushMatrix();
+    glTranslatef(STATION.x, 0.0f, STATION.z);
+    glRotatef(STATION.rotY, 0.0f, 1.0f, 0.0f);
+    glTranslatef(BAY_X[index], 0.0f, STATION_DEPTH * 0.5f);  // bay frame
+
+    glTranslatef(0.0f, BAY_HEIGHT, 0.0f);   // T(p): top edge of the opening
+    glScalef(1.0f, height, 1.0f);           // S: squash about that edge
+    glTranslatef(0.0f, -BAY_HEIGHT, 0.0f);  // T(-p)
+    drawBayLeaf();
+    glPopMatrix();
+}
 }  // namespace team20
