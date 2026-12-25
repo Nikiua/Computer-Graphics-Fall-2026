@@ -12,6 +12,7 @@
 #include "CommandBuilding.h"
 #include "SiteData.h"
 #include "WaterTank.h"
+#include "TruckOnPath.h"
 
 namespace team20 {
 
@@ -36,13 +37,16 @@ public:
         ctx.log("hello from " + ctx.teamId() + " on plot " + ctx.plot().id);
     }
 
-    void update(const Frame&) override {}  // phase 1 is static
+    void update(const Frame& frame) override { truck_.update(frame); }
 
-    void draw(const Context&) const override { glCallList(scenery_); }
+    void draw(const Context&) const override {
+        glCallList(scenery_);
+        truck_.draw();
+    }
 
-    void reset() override {}
+    void reset() override { truck_.reset(); }
 
-    void onKey(int) override {}
+    void onKey(int key) override { truck_.onKey(key); }
 
 private:
     // The layout is designed for a plot of at least
@@ -64,15 +68,14 @@ private:
         drawCommandBuilding();
         drawWaterTank();
         drawTower();
-        drawFireTruck();
         drawFirefighterTrainingArea();
         drawHydrants();
         drawTrees(plot);
         drawStreetLamps();
-        drawLandscape();
     }
 
     GLuint scenery_ = 0;
+    TruckOnPath truck_;
 };
 
 }  // namespace team20
