@@ -2,7 +2,7 @@
 #include <citylab/CityLab.h>
 
 namespace team20 {
-
-void drawFireTruck();
+    
+void drawTruckBody();
 
 }  // namespace team20
