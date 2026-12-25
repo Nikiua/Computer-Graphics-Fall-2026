@@ -4,6 +4,7 @@
 
 #include <vector>
 
+#include "Sprinkler.h"
 #include "Animated.h"
 #include "StationMotion.h"
 #include "Ground.h"
@@ -43,6 +44,7 @@ public:
         motions_.push_back(&officeDoor_);
         motions_.push_back(&bayDoors_);
         motions_.push_back(&commandDoor_);
+        motions_.push_back(&sprinkler_);
     }
 
     void update(const Frame& frame) override {
@@ -61,16 +63,6 @@ public:
     void onKey(int key) override {
         for (Animated* motion : motions_) motion->onKey(key);
     }
-    void update(const Frame& frame) override { truck_.update(frame); }
-
-    void draw(const Context&) const override {
-        glCallList(scenery_);
-        truck_.draw();
-    }
-
-    void reset() override { truck_.reset(); }
-
-    void onKey(int key) override { truck_.onKey(key); }
 
 private:
     // The layout is designed for a plot of at least
@@ -101,6 +93,7 @@ private:
     GLuint scenery_ = 0;
     OfficeDoorMotion officeDoor_;
     BayDoorMotion bayDoors_;
+    Sprinkler sprinkler_;
     CommandDoorMotion commandDoor_;
     std::vector<Animated*> motions_;
     TruckOnPath truck_;
