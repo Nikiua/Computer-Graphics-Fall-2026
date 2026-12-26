@@ -18,6 +18,7 @@
 #include "SiteData.h"
 #include "WaterTank.h"
 #include "TruckOnPath.h"
+#include "LadderMotion.h"
 
 namespace team20 {
 
@@ -39,12 +40,18 @@ public:
                         {STATION.x + STATION_WIDTH * 0.5f, ROOF_Y,
                          STATION.z + STATION_DEPTH * 0.5f});
 
+        ctx.addCollider({COMMAND.x - CMD_WIDTH * 0.5f, 0.0f, COMMAND.z - CMD_DEPTH * 0.5f}, 
+                        {COMMAND.x + CMD_WIDTH * 0.5f, CMD_ROOF_Y, COMMAND.z + CMD_DEPTH * 0.5f});
+        ctx.addCollider({TANK.x - TANK_COLLIDER_R, 0.0f, TANK.z - TANK_COLLIDER_R},
+                        {TANK.x + TANK_COLLIDER_R, TANK_TOP, TANK.z + TANK_COLLIDER_R});
+
         ctx.log("hello from " + ctx.teamId() + " on plot " + ctx.plot().id);
 
         motions_.push_back(&officeDoor_);
         motions_.push_back(&bayDoors_);
         motions_.push_back(&commandDoor_);
         motions_.push_back(&sprinkler_);
+        motions_.push_back(&truck_);
     }
 
     void update(const Frame& frame) override {
